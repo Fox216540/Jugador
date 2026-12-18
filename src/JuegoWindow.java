@@ -175,6 +175,7 @@ public class JuegoWindow {
                 lblNivelUsuario, lblExperienciaUsuario, lblPocionesUsuario);
 
         iconoUsuario = crearEspacioSvg("jugador", ACENTO_JUGADOR);
+        iconoUsuario.setIcon(null);
         JPanel contenido = new JPanel(new BorderLayout(14, 0));
         contenido.setOpaque(false);
         contenido.add(iconoUsuario, BorderLayout.WEST);
@@ -325,6 +326,7 @@ public class JuegoWindow {
         espacio.setBackground(FONDO);
         espacio.getAccessibleContext().setAccessibleName("Retrato SVG: " + personaje);
         espacio.setToolTipText("Retrato SVG del " + personaje);
+        
         return espacio;
     }
 
