@@ -12,6 +12,7 @@ import java.awt.Shape;
 import java.awt.BasicStroke;
 import java.awt.event.ActionListener;
 import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
 import java.util.Random;
 
 import javax.swing.BorderFactory;
@@ -22,6 +23,8 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.border.CompoundBorder;
@@ -173,9 +176,13 @@ public class JuegoWindow {
         lblPocionesUsuario = crearEtiquetaEstadistica();
         agregarEstadisticas(estadisticas, lblAtaqueUsuario, lblDefensaUsuario,
                 lblNivelUsuario, lblExperienciaUsuario, lblPocionesUsuario);
-
+        
         iconoUsuario = crearEspacioSvg("jugador", ACENTO_JUGADOR);
-        iconoUsuario.setIcon(null);
+        int ancho = iconoUsuario.getPreferredSize().width;
+        int alto = iconoUsuario.getPreferredSize().height;
+        ImageIcon icon = IconPNG.getIcon(TipoIcon.USER, ancho, alto);
+        iconoUsuario.setIcon(icon);
+        
         JPanel contenido = new JPanel(new BorderLayout(14, 0));
         contenido.setOpaque(false);
         contenido.add(iconoUsuario, BorderLayout.WEST);
@@ -208,6 +215,11 @@ public class JuegoWindow {
         agregarEstadisticas(estadisticas, lblAtaqueEnemigo, lblDefensaEnemigo);
 
         iconoEnemigo = crearEspacioSvg("enemigo", ACENTO_ENEMIGO);
+        iconoEnemigo.setBorder(null);
+        int ancho = iconoEnemigo.getPreferredSize().width;
+        int alto = iconoEnemigo.getPreferredSize().height;
+        ImageIcon icon = IconPNG.getIcon(null, ancho, alto);
+        iconoEnemigo.setIcon(icon);
         JPanel contenido = new JPanel(new BorderLayout(14, 0));
         contenido.setOpaque(false);
         JPanel detalles = new JPanel(new BorderLayout(0, 12));
@@ -386,8 +398,8 @@ public class JuegoWindow {
         lblDefensaUsuario.setText(String.format("%-12s %d", "DEFENSA", user.getDefensa()));
         lblNivelUsuario.setText(String.format("%-12s %d", "NIVEL", user.getNivel()));
         lblExperienciaUsuario.setText(String.format("%-12s %d", "EXP.", user.getExperiencia()));
-        lblPocionesUsuario.setText(String.format("%-12s %d", "POCIONES", user.getCantidadPocion()));
         actualizarSalud(barraVidaUsuario, lblVidaUsuario, user.getVitalidad(), user.getVidaMaxima());
+        actualizarPociones(lblPocionesUsuario, user.getCantidadPocion());
 
         lblNombreEnemigo.setText(enemigo.getNombre());
         lblAtaqueEnemigo.setText(String.format("%-12s %d", "ATAQUE", enemigo.getAtaque()));
@@ -397,6 +409,33 @@ public class JuegoWindow {
 
         lblNumeroEnemigo.setText(String.format("CONTACTO %02d / 10", juego.getNumeroEnemigo()));
         lblEstado.setText(resumirMensaje(mensaje));
+    }
+
+    private void actualizarPociones(JLabel etiqueta, int cantidad) {
+        if (cantidad <= 0) {
+            etiqueta.setText("");
+            etiqueta.setIcon(null);
+            return;
+        }
+        int iconSize = 18; 
+        int gap = 4;       
+        
+        int totalWidth = (iconSize * cantidad) + (gap * (cantidad - 1));
+        int totalHeight = iconSize;
+        BufferedImage combinedImage = new BufferedImage(totalWidth, totalHeight, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2d = combinedImage.createGraphics();
+
+        int x = 0;
+        for (int i = 0; i < cantidad; i++) {
+            ImageIcon icon = IconPNG.getIcon(TipoIcon.POCIONES, iconSize, totalHeight, false);
+            if (icon != null) {
+                g2d.drawImage(icon.getImage(), x, 0, null);
+            }
+            x += iconSize + gap;
+        }
+        g2d.dispose();
+        etiqueta.setText("");
+        etiqueta.setIcon(new ImageIcon(combinedImage));
     }
 
     private void actualizarSalud(JProgressBar barra, JLabel etiqueta, int actual, int maxima) {
